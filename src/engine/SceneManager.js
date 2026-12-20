@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { CameraManager } from "./CameraManager.js";
 import { StarField } from "../universe/StarField.js";
 import { BlackHoleSystem } from "../blackhole/BlackHoleSystem.js";
+import { ParticleSystem } from "../particles/ParticleSystem.js";
 
 export class SceneManager {
   constructor(container) {
@@ -47,6 +48,14 @@ export class SceneManager {
 
     this.elapsedTime = 0;
 
+    this.particles = new ParticleSystem(this.renderer, this.scene, {
+      gravityStrength: 0.85,
+      particleSpeed: 1.0,
+      particleCount: 10000,
+      particleSize: 1.0,
+      seed: 1,
+    });
+
     this.handleResize = this.handleResize.bind(this);
     this.animate = this.animate.bind(this);
 
@@ -65,6 +74,7 @@ export class SceneManager {
     this.elapsedTime += deltaTime;
     this.starField.update(deltaTime);
     this.blackHole.update(deltaTime, this.elapsedTime);
+    this.particles.update(deltaTime);
     this.cameraManager.update();
     this.renderer.render(this.scene, this.camera);
   }
@@ -96,6 +106,7 @@ export class SceneManager {
     this.cameraManager.dispose();
     this.starField.dispose();
     this.blackHole?.dispose();
+    this.particles?.dispose();
     this.renderer.dispose();
 
     if (this.renderer.domElement.parentElement === this.container) {
@@ -125,5 +136,35 @@ export class SceneManager {
     this.blackHole.setParameters({
       intensity: value,
     });
+  }
+
+  setGravityStrength(value) {
+    this.particles.setParameters({
+      gravityStrength: value,
+    });
+  }
+
+  setParticleSpeed(value) {
+    this.particles.setParameters({
+      particleSpeed: value,
+    });
+  }
+
+  setParticleSize(value) {
+    this.particles.setParameters({
+      particleSize: value,
+    });
+  }
+
+  setParticleCount(value) {
+    this.particles.setParticleCount(value);
+  }
+
+  getParticleMode() {
+    return this.particles.getMode();
+  }
+
+  resetParticles() {
+    this.particles.reset();
   }
 }

@@ -19,7 +19,6 @@ export default function SimulationCanvas({ onReady }) {
     }
 
     return () => {
-      onReady?.(null);
       manager?.dispose();
     };
   }, [onReady]);
