@@ -1,0 +1,378 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+:root {
+  font-family: "Manrope", sans-serif;
+  color: #f2f1f7;
+  background: #02030a;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+
+  --muted: #88899c;
+  --accent: #a8baff;
+  --line: rgba(190, 195, 230, 0.13);
+  --mono: "DM Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  min-width: 320px;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse at 48% 52%,
+      rgba(37, 35, 76, 0.16),
+      transparent 52%
+    ),
+    #02030a;
+}
+
+.simulation-container {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.cosmos-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.app-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(2, 3, 10, 0.72),
+      transparent 48%,
+      rgba(2, 3, 10, 0.25)
+    ),
+    linear-gradient(
+      0deg,
+      rgba(2, 3, 10, 0.72),
+      transparent 22%,
+      transparent 75%,
+      rgba(2, 3, 10, 0.45)
+    );
+}
+
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 76px;
+  padding: 0 5.2%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f2f1f7;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.brand-mark {
+  color: var(--accent);
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.brand-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 5px;
+}
+
+.brand-subtitle {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+
+.system-status,
+.bottom-label,
+.bottom-center,
+.bottom-version {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+.system-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #a6b5a8;
+}
+
+.status-dot,
+.bottom-indicator {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #91d6a9;
+  box-shadow: 0 0 12px rgba(145, 214, 169, 0.7);
+}
+
+.intro-panel {
+  position: absolute;
+  top: 28%;
+  left: 9%;
+  width: min(410px, 38%);
+  pointer-events: none;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.eyebrow-line {
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.intro-panel h1 {
+  margin: 24px 0 17px;
+  font-size: clamp(42px, 5.2vw, 72px);
+  line-height: 1.06;
+  font-weight: 500;
+  letter-spacing: -0.075em;
+}
+
+.intro-panel h1 span {
+  color: #a8baff;
+}
+
+.intro-panel p {
+  max-width: 290px;
+  color: #9697aa;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.control-panel {
+  position: absolute;
+  right: 5.2%;
+  bottom: 16%;
+  width: 245px;
+  padding: 21px;
+  border: 1px solid rgba(190, 195, 230, 0.16);
+  border-radius: 5px;
+  background: rgba(9, 11, 25, 0.68);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.22);
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.panel-kicker {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+}
+
+.panel-heading h2 {
+  margin: 7px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel-icon {
+  color: var(--accent);
+  font-size: 23px;
+}
+
+.control-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(190, 195, 230, 0.09);
+  color: #a4a5b5;
+  font-size: 10px;
+}
+
+.control-key {
+  color: #e0e1ee;
+  font-family: var(--mono);
+  font-size: 8px;
+}
+
+.reset-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 17px;
+  padding: 11px;
+  border: 1px solid rgba(168, 186, 255, 0.3);
+  border-radius: 3px;
+  background: rgba(168, 186, 255, 0.08);
+  color: #dbe1ff;
+  cursor: pointer;
+  font-size: 10px;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.reset-button:hover {
+  border-color: rgba(168, 186, 255, 0.7);
+  background: rgba(168, 186, 255, 0.16);
+}
+
+.reset-button span {
+  font-size: 16px;
+}
+
+.bottom-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 57px;
+  padding: 0 5.2%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.bottom-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #c5c6d4;
+}
+
+.bottom-indicator {
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(168, 186, 255, 0.7);
+}
+
+.bottom-center span {
+  padding: 0 7px;
+  color: var(--accent);
+}
+
+.bottom-version span {
+  color: #e1e2ee;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    height: 64px;
+    padding: 0 22px;
+  }
+
+  .brand-subtitle,
+  .brand-divider {
+    display: none;
+  }
+
+  .system-status {
+    font-size: 8px;
+  }
+
+  .intro-panel {
+    top: 22%;
+    left: 25px;
+    width: 75%;
+  }
+
+  .intro-panel h1 {
+    font-size: clamp(43px, 12vw, 65px);
+  }
+
+  .control-panel {
+    right: 20px;
+    bottom: 85px;
+    width: 220px;
+    padding: 15px;
+  }
+
+  .bottom-bar {
+    height: 48px;
+    padding: 0 20px;
+  }
+
+  .bottom-center {
+    display: none;
+  }
+}
+
+@media (max-height: 650px) {
+  .intro-panel {
+    top: 23%;
+  }
+
+  .control-panel {
+    bottom: 75px;
+  }
+}

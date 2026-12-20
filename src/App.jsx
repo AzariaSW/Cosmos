@@ -1,122 +1,97 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useRef } from "react";
+import SimulationCanvas from "./components/SimulationCanvas.jsx";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const sceneManager = useRef(null);
+
+  const handleSceneReady = useCallback((manager) => {
+    sceneManager.current = manager;
+  }, []);
+
+  const resetCamera = () => {
+    sceneManager.current?.resetCamera();
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <main className="app-shell">
+      <SimulationCanvas onReady={handleSceneReady} />
+
+      <header className="topbar">
+        <a className="brand" href="#home" aria-label="COSMOS home">
+          <span className="brand-mark">✳</span>
+          <span>COSMOS</span>
+          <span className="brand-divider" />
+          <span className="brand-subtitle">UNIVERSE LABORATORY</span>
+        </a>
+
+        <div className="system-status">
+          <span className="status-dot" />
+          SYSTEM ONLINE
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+      </header>
+
+      <section className="intro-panel">
+        <div className="eyebrow">
+          <span className="eyebrow-line" />
+          INTERACTIVE SPACE ENVIRONMENT
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
+
+        <h1>
+          Explore the
+          <br />
+          <span>unknown.</span>
+        </h1>
+
+        <p>A procedural universe built with real-time computer graphics.</p>
+      </section>
+
+      <aside className="control-panel">
+        <div className="panel-heading">
+          <div>
+            <span className="panel-kicker">NAVIGATION</span>
+            <h2>Camera controls</h2>
+          </div>
+
+          <span className="panel-icon">⌖</span>
+        </div>
+
+        <div className="control-row">
+          <span className="control-key">DRAG</span>
+          <span>Rotate view</span>
+        </div>
+
+        <div className="control-row">
+          <span className="control-key">SCROLL</span>
+          <span>Zoom in / out</span>
+        </div>
+
+        <div className="control-row">
+          <span className="control-key">RIGHT DRAG</span>
+          <span>Pan camera</span>
+        </div>
+
+        <button className="reset-button" type="button" onClick={resetCamera}>
+          <span>↺</span>
+          Reset camera
         </button>
-      </section>
+      </aside>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <footer className="bottom-bar">
+        <div className="bottom-label">
+          <span className="bottom-indicator" />
+          PROCEDURAL STAR FIELD
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <div className="bottom-center">
+          REAL-TIME RENDERING <span>·</span> WEBGL
+        </div>
+
+        <div className="bottom-version">
+          COSMOS <span>01.00</span>
+        </div>
+      </footer>
+    </main>
+  );
 }
 
-export default App
+export default App;
