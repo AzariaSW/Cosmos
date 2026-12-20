@@ -1,8 +1,12 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import SimulationCanvas from "./components/SimulationCanvas.jsx";
 
 function App() {
   const sceneManager = useRef(null);
+
+  const [zoomSensitivity, setZoomSensitivity] = useState(2);
+  const [rotationSensitivity, setRotationSensitivity] = useState(1);
+  const [panSensitivity, setPanSensitivity] = useState(1);
 
   const handleSceneReady = useCallback((manager) => {
     sceneManager.current = manager;
@@ -10,6 +14,27 @@ function App() {
 
   const resetCamera = () => {
     sceneManager.current?.resetCamera();
+  };
+
+  const handleZoomChange = (value) => {
+    const sensitivity = Number(value);
+
+    setZoomSensitivity(sensitivity);
+    sceneManager.current?.setZoomSensitivity(sensitivity);
+  };
+
+  const handleRotationChange = (value) => {
+    const sensitivity = Number(value);
+
+    setRotationSensitivity(sensitivity);
+    sceneManager.current?.setRotationSensitivity(sensitivity);
+  };
+
+  const handlePanChange = (value) => {
+    const sensitivity = Number(value);
+
+    setPanSensitivity(sensitivity);
+    sceneManager.current?.setPanSensitivity(sensitivity);
   };
 
   return (
@@ -65,9 +90,75 @@ function App() {
           <span>Zoom in / out</span>
         </div>
 
+        <div className="zoom-settings">
+          <div className="zoom-label">
+            <span>ROTATION SENSITIVITY</span>
+            <span>{rotationSensitivity.toFixed(1)}×</span>
+          </div>
+
+          <input
+            type="range"
+            min="0.2"
+            max="3"
+            step="0.1"
+            value={rotationSensitivity}
+            onChange={(event) => handleRotationChange(event.target.value)}
+            aria-label="Rotation sensitivity"
+          />
+
+          <div className="zoom-range-labels">
+            <span>PRECISE</span>
+            <span>FAST</span>
+          </div>
+        </div>
+
         <div className="control-row">
           <span className="control-key">RIGHT DRAG</span>
           <span>Pan camera</span>
+        </div>
+
+        <div className="zoom-settings">
+          <div className="zoom-label">
+            <span>PAN SENSITIVITY</span>
+            <span>{panSensitivity.toFixed(1)}×</span>
+          </div>
+
+          <input
+            type="range"
+            min="0.2"
+            max="3"
+            step="0.1"
+            value={panSensitivity}
+            onChange={(event) => handlePanChange(event.target.value)}
+            aria-label="Pan sensitivity"
+          />
+
+          <div className="zoom-range-labels">
+            <span>PRECISE</span>
+            <span>FAST</span>
+          </div>
+        </div>
+        
+        <div className="zoom-settings">
+          <div className="zoom-label">
+            <span>ZOOM SENSITIVITY</span>
+            <span>{zoomSensitivity.toFixed(1)}×</span>
+          </div>
+
+          <input
+            type="range"
+            min="0.5"
+            max="5"
+            step="0.1"
+            value={zoomSensitivity}
+            onChange={(event) => handleZoomChange(event.target.value)}
+            aria-label="Zoom sensitivity"
+          />
+
+          <div className="zoom-range-labels">
+            <span>PRECISE</span>
+            <span>FAST</span>
+          </div>
         </div>
 
         <button className="reset-button" type="button" onClick={resetCamera}>

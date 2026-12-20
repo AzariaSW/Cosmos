@@ -1,5 +1,4 @@
-
-import * as THREE from 'three';
+import * as THREE from "three";
 
 function createRandom(seed) {
   let value = seed >>> 0;
@@ -24,10 +23,10 @@ export class StarField {
     const random = createRandom(seed);
 
     const colorPalette = [
-      new THREE.Color('#a9c9ff'),
-      new THREE.Color('#ffffff'),
-      new THREE.Color('#ffd6a5'),
-      new THREE.Color('#c8b6ff'),
+      new THREE.Color("#a9c9ff"),
+      new THREE.Color("#ffffff"),
+      new THREE.Color("#ffd6a5"),
+      new THREE.Color("#c8b6ff"),
     ];
 
     for (let i = 0; i < count; i++) {
@@ -35,9 +34,7 @@ export class StarField {
       const phi = Math.acos(2 * random() - 1);
 
       const radius = Math.cbrt(
-        random() *
-          (outerRadius ** 3 - innerRadius ** 3) +
-          innerRadius ** 3,
+        random() * (outerRadius ** 3 - innerRadius ** 3) + innerRadius ** 3,
       );
 
       const x = radius * Math.sin(phi) * Math.cos(theta);
@@ -48,10 +45,7 @@ export class StarField {
       positions[i * 3 + 1] = y;
       positions[i * 3 + 2] = z;
 
-      const color =
-        colorPalette[
-          Math.floor(random() * colorPalette.length)
-        ];
+      const color = colorPalette[Math.floor(random() * colorPalette.length)];
 
       const brightness = 0.55 + random() * 0.45;
 
@@ -61,14 +55,11 @@ export class StarField {
     }
 
     this.geometry.setAttribute(
-      'position',
+      "position",
       new THREE.BufferAttribute(positions, 3),
     );
 
-    this.geometry.setAttribute(
-      'color',
-      new THREE.BufferAttribute(colors, 3),
-    );
+    this.geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
     this.material = new THREE.PointsMaterial({
       size: 0.75,
@@ -79,10 +70,7 @@ export class StarField {
       depthWrite: false,
     });
 
-    this.points = new THREE.Points(
-      this.geometry,
-      this.material,
-    );
+    this.points = new THREE.Points(this.geometry, this.material);
   }
 
   addTo(scene) {

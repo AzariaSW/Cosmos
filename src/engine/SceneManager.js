@@ -1,7 +1,6 @@
-
-import * as THREE from 'three';
-import { CameraManager } from './CameraManager.js';
-import { StarField } from '../universe/StarField.js';
+import * as THREE from "three";
+import { CameraManager } from "./CameraManager.js";
+import { StarField } from "../universe/StarField.js";
 
 export class SceneManager {
   constructor(container) {
@@ -10,44 +9,31 @@ export class SceneManager {
     this.isDisposed = false;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#02030a');
+    this.scene.background = new THREE.Color("#02030a");
 
-    this.camera = new THREE.PerspectiveCamera(
-      60,
-      1,
-      0.1,
-      500,
-    );
+    this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: false,
-      powerPreference: 'high-performance',
+      powerPreference: "high-performance",
     });
 
-    this.renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, 1.75),
-    );
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
 
-    this.renderer.setSize(
-      container.clientWidth,
-      container.clientHeight,
-    );
+    this.renderer.setSize(container.clientWidth, container.clientHeight);
 
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    this.renderer.domElement.className = 'cosmos-canvas';
+    this.renderer.domElement.className = "cosmos-canvas";
     this.renderer.domElement.setAttribute(
-      'aria-label',
-      'Interactive three-dimensional universe',
+      "aria-label",
+      "Interactive three-dimensional universe",
     );
 
     container.appendChild(this.renderer.domElement);
 
-    this.cameraManager = new CameraManager(
-      this.camera,
-      this.renderer,
-    );
+    this.cameraManager = new CameraManager(this.camera, this.renderer);
 
     this.starField = new StarField({
       count: 7000,
@@ -59,7 +45,7 @@ export class SceneManager {
     this.handleResize = this.handleResize.bind(this);
     this.animate = this.animate.bind(this);
 
-    window.addEventListener('resize', this.handleResize);
+    window.addEventListener("resize", this.handleResize);
 
     this.handleResize();
 
@@ -100,10 +86,7 @@ export class SceneManager {
 
     this.renderer.setAnimationLoop(null);
 
-    window.removeEventListener(
-      'resize',
-      this.handleResize,
-    );
+    window.removeEventListener("resize", this.handleResize);
 
     this.cameraManager.dispose();
     this.starField.dispose();
@@ -113,5 +96,17 @@ export class SceneManager {
     if (this.renderer.domElement.parentElement === this.container) {
       this.container.removeChild(this.renderer.domElement);
     }
+  }
+
+  setZoomSensitivity(value) {
+    this.cameraManager.setZoomSensitivity(value);
+  }
+
+  setRotationSensitivity(value) {
+    this.cameraManager.setRotationSensitivity(value);
+  }
+
+  setPanSensitivity(value) {
+    this.cameraManager.setPanSensitivity(value);
   }
 }
