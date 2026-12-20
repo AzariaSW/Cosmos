@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { CameraManager } from "./CameraManager.js";
 import { StarField } from "../universe/StarField.js";
+import { BlackHoleSystem } from "../blackhole/BlackHoleSystem.js";
 
 export class SceneManager {
   constructor(container) {
@@ -42,6 +43,10 @@ export class SceneManager {
 
     this.starField.addTo(this.scene);
 
+    this.blackHole = new BlackHoleSystem(this.scene);
+
+    this.elapsedTime = 0;
+
     this.handleResize = this.handleResize.bind(this);
     this.animate = this.animate.bind(this);
 
@@ -57,9 +62,10 @@ export class SceneManager {
 
     const deltaTime = Math.min(this.clock.getDelta(), 0.05);
 
+    this.elapsedTime += deltaTime;
     this.starField.update(deltaTime);
+    this.blackHole.update(deltaTime, this.elapsedTime);
     this.cameraManager.update();
-
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -83,14 +89,13 @@ export class SceneManager {
     if (this.isDisposed) return;
 
     this.isDisposed = true;
-
     this.renderer.setAnimationLoop(null);
 
     window.removeEventListener("resize", this.handleResize);
 
     this.cameraManager.dispose();
     this.starField.dispose();
-
+    this.blackHole?.dispose();
     this.renderer.dispose();
 
     if (this.renderer.domElement.parentElement === this.container) {
@@ -108,5 +113,17 @@ export class SceneManager {
 
   setPanSensitivity(value) {
     this.cameraManager.setPanSensitivity(value);
+  }
+
+  setDiskRotationSpeed(value) {
+    this.blackHole.setParameters({
+      rotationSpeed: value,
+    });
+  }
+
+  setDiskIntensity(value) {
+    this.blackHole.setParameters({
+      intensity: value,
+    });
   }
 }

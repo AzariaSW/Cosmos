@@ -7,6 +7,8 @@ function App() {
   const [zoomSensitivity, setZoomSensitivity] = useState(2);
   const [rotationSensitivity, setRotationSensitivity] = useState(1);
   const [panSensitivity, setPanSensitivity] = useState(1);
+  const [diskRotationSpeed, setDiskRotationSpeed] = useState(1);
+  const [diskIntensity, setDiskIntensity] = useState(1);
 
   const handleSceneReady = useCallback((manager) => {
     sceneManager.current = manager;
@@ -37,6 +39,21 @@ function App() {
     sceneManager.current?.setPanSensitivity(sensitivity);
   };
 
+  const handleDiskRotationChange = (value) => {
+    const speed = Number(value);
+
+    setDiskRotationSpeed(speed);
+
+    sceneManager.current?.setDiskRotationSpeed(speed);
+  };
+
+  const handleDiskIntensityChange = (value) => {
+    const intensity = Number(value);
+
+    setDiskIntensity(intensity);
+
+    sceneManager.current?.setDiskIntensity(intensity);
+  };
   return (
     <main className="app-shell">
       <SimulationCanvas onReady={handleSceneReady} />
@@ -71,6 +88,54 @@ function App() {
       </section>
 
       <aside className="control-panel">
+        <div className="control-section">
+          <h3>BLACK HOLE</h3>
+
+          <div className="zoom-settings">
+            <div className="zoom-label">
+              <span>DISK ROTATION</span>
+              <span>{diskRotationSpeed.toFixed(1)}×</span>
+            </div>
+
+            <input
+              type="range"
+              min="0"
+              max="3"
+              step="0.1"
+              value={diskRotationSpeed}
+              onChange={(event) => handleDiskRotationChange(event.target.value)}
+            />
+
+            <div className="zoom-range-labels">
+              <span>STILL</span>
+              <span>FAST</span>
+            </div>
+          </div>
+
+          <div className="zoom-settings">
+            <div className="zoom-label">
+              <span>DISK INTENSITY</span>
+              <span>{diskIntensity.toFixed(1)}×</span>
+            </div>
+
+            <input
+              type="range"
+              min="0.2"
+              max="2.5"
+              step="0.1"
+              value={diskIntensity}
+              onChange={(event) =>
+                handleDiskIntensityChange(event.target.value)
+              }
+            />
+
+            <div className="zoom-range-labels">
+              <span>DIM</span>
+              <span>BRIGHT</span>
+            </div>
+          </div>
+        </div>
+
         <div className="panel-heading">
           <div>
             <span className="panel-kicker">NAVIGATION</span>
@@ -138,7 +203,7 @@ function App() {
             <span>FAST</span>
           </div>
         </div>
-        
+
         <div className="zoom-settings">
           <div className="zoom-label">
             <span>ZOOM SENSITIVITY</span>
