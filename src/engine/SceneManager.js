@@ -3,30 +3,25 @@ import { CameraManager } from "./CameraManager.js";
 import { StarField } from "../universe/StarField.js";
 import { BlackHoleSystem } from "../blackhole/BlackHoleSystem.js";
 import { ParticleSystem } from "../particles/ParticleSystem.js";
+import { Nebula } from "../universe/Nebula.js";
+import { UNIVERSE_PRESETS } from "../universe/UniversePresets.js";
 
 export class SceneManager {
   constructor(container) {
     this.container = container;
-    this.clock = new THREE.Clock();
+    this.clock = new THREE.Timer();
     this.isDisposed = false;
-
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color("#02030a");
-
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
-
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: false,
       powerPreference: "high-performance",
     });
-
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-
     this.renderer.setSize(container.clientWidth, container.clientHeight);
-
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-
     this.renderer.domElement.className = "cosmos-canvas";
     this.renderer.domElement.setAttribute(
       "aria-label",
@@ -36,18 +31,14 @@ export class SceneManager {
     container.appendChild(this.renderer.domElement);
 
     this.cameraManager = new CameraManager(this.camera, this.renderer);
-
     this.starField = new StarField({
       count: 7000,
       seed: 42,
     });
-
     this.starField.addTo(this.scene);
-
+    this.nebula = new Nebula(this.scene);
     this.blackHole = new BlackHoleSystem(this.scene);
-
     this.elapsedTime = 0;
-
     this.particles = new ParticleSystem(this.renderer, this.scene, {
       gravityStrength: 0.85,
       particleSpeed: 1.0,
@@ -55,24 +46,26 @@ export class SceneManager {
       particleSize: 1.0,
       seed: 1,
     });
-
+    this.activePreset = null;
+    this.applyPreset("deepNebula");
     this.handleResize = this.handleResize.bind(this);
     this.animate = this.animate.bind(this);
 
     window.addEventListener("resize", this.handleResize);
-
     this.handleResize();
-
     this.renderer.setAnimationLoop(this.animate);
   }
 
   animate() {
     if (this.isDisposed) return;
 
+    this.clock.update();
+
     const deltaTime = Math.min(this.clock.getDelta(), 0.05);
 
     this.elapsedTime += deltaTime;
     this.starField.update(deltaTime);
+    this.nebula.update(deltaTime);
     this.blackHole.update(deltaTime, this.elapsedTime);
     this.particles.update(deltaTime);
     this.cameraManager.update();
@@ -105,6 +98,7 @@ export class SceneManager {
 
     this.cameraManager.dispose();
     this.starField.dispose();
+    this.nebula?.dispose();
     this.blackHole?.dispose();
     this.particles?.dispose();
     this.renderer.dispose();
@@ -166,5 +160,61 @@ export class SceneManager {
 
   resetParticles() {
     this.particles.reset();
+  }
+
+  setNebulaParameters(parameters) {
+    this.nebula.setParameters(parameters);
+  }
+
+  applyPreset(presetId) {
+    const preset = UNIVERSE_PRESETS[presetId];
+
+    if (!preset) {
+      console.warn(`COSMOS: Unknown universe preset "${presetId}".`);
+      return false;
+    }
+
+    this.starField.setSeed(preset.seed);
+
+    this.nebula.setParameters({
+      ...preset.nebula,
+      seed: preset.seed,
+    });
+
+    this.blackHole.setParameters({
+      rotationSpeed: preset.blackHole.rotationSpeed,
+      intensity: preset.blackHole.intensity,
+    });
+
+    this.particles.setParameters({
+      gravityStrength: preset.particles.gravityStrength,
+      particleSpeed: preset.particles.particleSpeed,
+      particleSize: preset.particles.particleSize,
+    });
+
+    this.particles.setParticleCount(preset.particles.particleCount);
+    this.activePreset = presetId;
+
+    return true;
+  }
+
+  getActivePreset() {
+    return this.activePreset;
+  }
+
+  setUniverseSeed(seed) {
+    const normalizedSeed = Math.floor(Number(seed));
+
+    if (!Number.isFinite(normalizedSeed)) {
+      return false;
+    }
+
+    this.starField.setSeed(normalizedSeed);
+    this.nebula.setParameters({
+      seed: normalizedSeed,
+    });
+    this.activePreset = null;
+
+    return true;
   }
 }

@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
-import { Star} from "lucide-react";
+import { Star } from "lucide-react";
 
+import { UNIVERSE_PRESETS } from "./universe/UniversePresets.js";
 import SimulationCanvas from "./components/SimulationCanvas.jsx";
 import ControlPanel from "./components/ControlPanel.jsx";
 
@@ -17,6 +18,14 @@ function App() {
   const [particleSize, setParticleSize] = useState(1.0);
   const [particleCount, setParticleCount] = useState("10000");
   const [particleMode, setParticleMode] = useState("checking");
+  const [activePreset, setActivePreset] = useState("deepNebula");
+  const [universeSeed, setUniverseSeed] = useState("42");
+  const [nebulaSettings, setNebulaSettings] = useState({
+    density: 0.9,
+    scale: 1.2,
+    speed: 0.7,
+    opacity: 0.9,
+  });
 
   const handleSceneReady = useCallback((manager) => {
     if (!manager) {
@@ -57,7 +66,6 @@ function App() {
     const speed = Number(value);
 
     setDiskRotationSpeed(speed);
-
     sceneManager.current?.setDiskRotationSpeed(speed);
   };
 
@@ -65,7 +73,6 @@ function App() {
     const intensity = Number(value);
 
     setDiskIntensity(intensity);
-
     sceneManager.current?.setDiskIntensity(intensity);
   };
 
@@ -73,7 +80,6 @@ function App() {
     const gravity = Number(value);
 
     setGravityStrength(gravity);
-
     sceneManager.current?.setGravityStrength(gravity);
   };
 
@@ -81,7 +87,6 @@ function App() {
     const speed = Number(value);
 
     setParticleSpeed(speed);
-
     sceneManager.current?.setParticleSpeed(speed);
   };
 
@@ -89,7 +94,6 @@ function App() {
     const size = Number(value);
 
     setParticleSize(size);
-
     sceneManager.current?.setParticleSize(size);
   };
 
@@ -97,7 +101,6 @@ function App() {
     const count = event.target.value;
 
     setParticleCount(count);
-
     sceneManager.current?.setParticleCount(Number(count));
 
     if (sceneManager.current) {
@@ -109,13 +112,73 @@ function App() {
     sceneManager.current?.resetParticles();
   };
 
+  const handlePresetChange = (presetId) => {
+    const preset = UNIVERSE_PRESETS[presetId];
+
+    if (!preset || !sceneManager.current) return;
+
+    const applied = sceneManager.current.applyPreset(presetId);
+
+    if (!applied) return;
+
+    setActivePreset(presetId);
+    setUniverseSeed(String(preset.seed));
+    setNebulaSettings({
+      density: preset.nebula.density,
+      scale: preset.nebula.scale,
+      speed: preset.nebula.speed,
+      opacity: preset.nebula.opacity,
+    });
+    setDiskRotationSpeed(preset.blackHole.rotationSpeed);
+    setDiskIntensity(preset.blackHole.intensity);
+    setGravityStrength(preset.particles.gravityStrength);
+    setParticleSpeed(preset.particles.particleSpeed);
+    setParticleSize(preset.particles.particleSize);
+    setParticleCount(String(preset.particles.particleCount));
+  };
+
+  const handleSeedChange = (value) => {
+    setUniverseSeed(value);
+  };
+
+  const handleRegenerateUniverse = () => {
+    const seed = Number(universeSeed);
+
+    if (!Number.isInteger(seed) || seed < 0 || seed > 999999999) {
+      return;
+    }
+
+    const applied = sceneManager.current?.setUniverseSeed(seed);
+
+    if (applied) {
+      setActivePreset(null);
+    }
+  };
+
+  const handleNebulaChange = (parameter, value) => {
+    const numericValue = Number(value);
+
+    setNebulaSettings((current) => ({
+      ...current,
+      [parameter]: numericValue,
+    }));
+
+    sceneManager.current?.setNebulaParameters({
+      [parameter]: numericValue,
+    });
+
+    setActivePreset(null);
+  };
+
   return (
     <main className="app-shell">
       <SimulationCanvas onReady={handleSceneReady} />
 
       <header className="topbar">
         <a className="brand" href="#home" aria-label="COSMOS home">
-          <span className="brand-mark"><Star size={19}/></span>
+          <span className="brand-mark">
+            <Star size={19} />
+          </span>
           <span>COSMOS</span>
           <span className="brand-divider" />
           <span className="brand-subtitle">UNIVERSE LABORATORY</span>
@@ -411,9 +474,160 @@ function App() {
           ),
 
           universe: (
-            <p className="empty-controls">
-              Universe generation controls will be added in Day 4.
-            </p>
+            <section className="control-section">
+              <div className="section-heading">
+                <span className="section-indicator" />
+                <span>UNIVERSE GENERATION</span>
+              </div>
+
+              <div className="zoom-settings">
+                <div className="zoom-label">
+                  <span>UNIVERSE PRESET</span>
+                </div>
+
+                <select
+                  value={activePreset ?? ""}
+                  onChange={(event) => handlePresetChange(event.target.value)}
+                >
+                  <option value="deepNebula">Deep Nebula</option>
+                  <option value="eventHorizon">Event Horizon</option>
+                  <option value="stellarDrift">Stellar Drift</option>
+                  <option value="" disabled>
+                    Custom configuration
+                  </option>
+                </select>
+
+                <p className="preset-description">
+                  {activePreset
+                    ? UNIVERSE_PRESETS[activePreset].description
+                    : "Custom universe generated from your selected seed."}
+                </p>
+              </div>
+
+              <div className="zoom-settings">
+                <div className="zoom-label">
+                  <span>GENERATION SEED</span>
+                </div>
+
+                <input
+                  type="number"
+                  min="0"
+                  max="999999999"
+                  step="1"
+                  value={universeSeed}
+                  onChange={(event) => handleSeedChange(event.target.value)}
+                />
+
+                <div className="zoom-range-labels">
+                  <span>SAME SEED = SAME ARRANGEMENT</span>
+                </div>
+              </div>
+
+              <div className="section-heading">
+                <span className="section-indicator" />
+                <span>NEBULA PARAMETERS</span>
+              </div>
+
+              <div className="zoom-settings">
+                <div className="zoom-label">
+                  <span>NEBULA DENSITY</span>
+                  <span>{nebulaSettings.density.toFixed(2)}</span>
+                </div>
+
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={nebulaSettings.density}
+                  onChange={(event) =>
+                    handleNebulaChange("density", event.target.value)
+                  }
+                />
+
+                <div className="zoom-range-labels">
+                  <span>THIN</span>
+                  <span>DENSE</span>
+                </div>
+              </div>
+
+              <div className="zoom-settings">
+                <div className="zoom-label">
+                  <span>NEBULA SCALE</span>
+                  <span>{nebulaSettings.scale.toFixed(2)}×</span>
+                </div>
+
+                <input
+                  type="range"
+                  min="0.5"
+                  max="3"
+                  step="0.05"
+                  value={nebulaSettings.scale}
+                  onChange={(event) =>
+                    handleNebulaChange("scale", event.target.value)
+                  }
+                />
+
+                <div className="zoom-range-labels">
+                  <span>LARGE CLOUDS</span>
+                  <span>FINE CLOUDS</span>
+                </div>
+              </div>
+
+              <div className="zoom-settings">
+                <div className="zoom-label">
+                  <span>ANIMATION SPEED</span>
+                  <span>{nebulaSettings.speed.toFixed(2)}×</span>
+                </div>
+
+                <input
+                  type="range"
+                  min="0"
+                  max="3"
+                  step="0.05"
+                  value={nebulaSettings.speed}
+                  onChange={(event) =>
+                    handleNebulaChange("speed", event.target.value)
+                  }
+                />
+
+                <div className="zoom-range-labels">
+                  <span>STILL</span>
+                  <span>FAST</span>
+                </div>
+              </div>
+
+              <div className="zoom-settings">
+                <div className="zoom-label">
+                  <span>NEBULA OPACITY</span>
+                  <span>{nebulaSettings.opacity.toFixed(2)}</span>
+                </div>
+
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={nebulaSettings.opacity}
+                  onChange={(event) =>
+                    handleNebulaChange("opacity", event.target.value)
+                  }
+                />
+
+                <div className="zoom-range-labels">
+                  <span>TRANSPARENT</span>
+                  <span>VISIBLE</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="reset-button"
+                onClick={handleRegenerateUniverse}
+              >
+                GENERATE UNIVERSE
+              </button>
+            </section>
           ),
 
           display: (
