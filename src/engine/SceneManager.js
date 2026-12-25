@@ -19,7 +19,8 @@ export class SceneManager {
       alpha: false,
       powerPreference: "high-performance",
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    this.qualityProfile = "balanced";
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.setSize(container.clientWidth, container.clientHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.domElement.className = "cosmos-canvas";
@@ -86,6 +87,10 @@ export class SceneManager {
 
   resetCamera() {
     this.cameraManager.resetView();
+  }
+
+  setCameraPreset(presetName) {
+    return this.cameraManager.setPreset(presetName);
   }
 
   dispose() {
@@ -216,5 +221,39 @@ export class SceneManager {
     this.activePreset = null;
 
     return true;
+  }
+
+  setRenderQuality(profile) {
+    const profiles = {
+      performance: 0.7,
+      balanced: 1.0,
+      high: 1.25,
+    };
+
+    if (!(profile in profiles)) {
+      console.warn(`COSMOS: Unknown render quality "${profile}".`);
+      return false;
+    }
+
+    const devicePixelRatio = window.devicePixelRatio || 1;
+    const pixelRatio = Math.min(devicePixelRatio * profiles[profile], 2.0);
+
+    this.renderer.setPixelRatio(pixelRatio);
+    this.renderer.setSize(
+      this.container.clientWidth,
+      this.container.clientHeight,
+    );
+
+    this.qualityProfile = profile;
+
+    return true;
+  }
+
+  getRenderQuality() {
+    return this.qualityProfile;
+  }
+
+  getRenderPixelRatio() {
+    return this.renderer.getPixelRatio();
   }
 }

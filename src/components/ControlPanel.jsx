@@ -7,6 +7,7 @@ import {
   SlidersHorizontal,
   X,
   Settings2,
+  Info,
 } from "lucide-react";
 
 const TAB_ITEMS = [
@@ -15,6 +16,7 @@ const TAB_ITEMS = [
   { id: "universe", label: "Universe", icon: Cloud },
   { id: "display", label: "Display", icon: Monitor },
   { id: "navigation", label: "Navigation", icon: SlidersHorizontal },
+  { id: "info", label: "Technical Info", icon: Info },
 ];
 
 export default function ControlPanel({ tabs }) {

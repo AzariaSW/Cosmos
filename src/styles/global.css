@@ -262,14 +262,14 @@ button {
 
 .control-panel select,
 .reset-button {
-    width: 100%;
-    padding: 9px 11px;
-    color: #dceaff;
-    background: rgba(12, 22, 40, 0.85);
-    border: 1px solid rgba(145, 180, 220, 0.2);
-    border-radius: 5px;
-    font-family: inherit;
-    font-size: 11px;
+  width: 100%;
+  padding: 9px 11px;
+  color: #dceaff;
+  background: rgba(12, 22, 40, 0.85);
+  border: 1px solid rgba(145, 180, 220, 0.2);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 11px;
 }
 
 .reset-button {
@@ -373,7 +373,6 @@ button {
   letter-spacing: 0.08em;
 }
 
-
 /* Floating control button */
 .control-toggle {
   position: fixed;
@@ -398,7 +397,9 @@ button {
 
   cursor: pointer;
   backdrop-filter: blur(14px);
-  transition: background 180ms ease, border-color 180ms ease;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
 }
 
 .control-toggle:hover,
@@ -534,6 +535,188 @@ button {
   }
 }
 
+/* Presentation Mode */
+.presentation-mode {
+  cursor: grab;
+}
+
+.presentation-mode:active {
+  cursor: grabbing;
+}
+
+.presentation-toggle,
+.presentation-exit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #dceaff;
+  background: rgba(10, 19, 34, 0.88);
+  border: 1px solid rgba(145, 180, 220, 0.25);
+  border-radius: 6px;
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.presentation-toggle {
+  padding: 9px 13px;
+  margin-left: auto;
+  margin-right: 25px;
+}
+
+.presentation-toggle:hover,
+.presentation-exit:hover {
+  background: rgba(31, 53, 82, 0.96);
+  border-color: rgba(145, 195, 255, 0.6);
+}
+
+.presentation-exit {
+  position: fixed;
+  z-index: 100;
+  top: 24px;
+  right: 24px;
+  padding: 12px 15px;
+}
+
+.presentation-exit kbd {
+  margin-left: 7px;
+  padding: 3px 6px;
+  color: #a8baff;
+  background: rgba(168, 186, 255, 0.1);
+  border: 1px solid rgba(168, 186, 255, 0.2);
+  border-radius: 3px;
+  font: inherit;
+}
+
+/* technical info */
+.technical-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.technical-card {
+  padding: 12px;
+  border: 1px solid rgba(190, 195, 230, 0.12);
+  border-radius: 4px;
+  background: rgba(168, 186, 255, 0.035);
+}
+
+.technical-card h3 {
+  margin: 0 0 7px;
+  color: #e0e1ee;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.technical-card p {
+  color: #a4a5b5;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.technical-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(190, 195, 230, 0.09);
+  font-family: var(--mono);
+  font-size: 8px;
+}
+
+.technical-status span {
+  color: #858ba4;
+}
+
+.technical-status strong {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.technical-disclaimer {
+  padding: 10px;
+  border-left: 2px solid var(--accent);
+  background: rgba(168, 186, 255, 0.045);
+  color: #a4a5b5;
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+/* Display */
+.display-description,
+.display-note {
+  color: #a4a5b5;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.quality-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.quality-option {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  background: rgba(168, 186, 255, 0.035);
+  border: 1px solid rgba(190, 195, 230, 0.12);
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.quality-option:hover {
+  background: rgba(168, 186, 255, 0.08);
+  border-color: rgba(168, 186, 255, 0.3);
+}
+
+.quality-option.selected {
+  background: rgba(168, 186, 255, 0.09);
+  border-color: rgba(168, 186, 255, 0.55);
+}
+
+.quality-option-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #e0e1ee;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.07em;
+}
+
+.quality-selected {
+  color: var(--accent);
+  font-size: 8px;
+}
+
+.quality-option-description {
+  color: #858ba4;
+  font-size: 9px;
+}
+
+.display-note {
+  margin-top: 14px;
+  font-size: 9px;
+}
 
 /* ========================================
    RESPONSIVE TO WIDTH
@@ -656,6 +839,21 @@ button {
 
   .intro-panel {
     top: 23%;
+  }
+
+  .presentation-toggle {
+    margin-right: 12px;
+    padding: 8px;
+  }
+
+  .presentation-toggle span {
+    display: none;
+  }
+
+  .presentation-exit {
+    top: 12px;
+    right: 12px;
+    padding: 10px;
   }
 }
 
