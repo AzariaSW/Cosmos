@@ -1,6 +1,6 @@
-# COSMOS — Software Requirements Specification (SRS)
+# COSMOS - Software Requirements Specification (SRS)
 
-**Project:** COSMOS — Interactive Universe Laboratory  
+**Project:** COSMOS - Interactive Universe Laboratory  
 **Document:** Software Requirements Specification  
 **Version:** 1.0  
 **Status:** Baseline for the seven-day implementation  
@@ -116,139 +116,139 @@ Requirement IDs are used in the traceability matrix in Section 11.
 
 ### 5.1 Application and scene lifecycle
 
-**FR-001 — Application launch**  
+**FR-001 - Application launch**  
 The application shall load into a usable default universe without requiring user registration.
 
-**FR-002 — Scene initialization**  
+**FR-002 - Scene initialization**  
 The application shall initialize the renderer, scene, camera, lighting/environment objects, and controls in a defined lifecycle.
 
-**FR-003 — Responsive rendering**  
+**FR-003 - Responsive rendering**  
 The render canvas shall update its dimensions and camera aspect ratio when the browser viewport changes.
 
-**FR-004 — Animation lifecycle**  
+**FR-004 - Animation lifecycle**  
 The application shall run a controlled animation loop and stop or clean up animation resources when the scene is disposed or replaced.
 
-**FR-005 — Reset**  
+**FR-005 - Reset**  
 The user shall be able to restore the default scene parameters and camera state.
 
 ### 5.2 Camera and navigation
 
-**FR-006 — Orbit navigation**  
+**FR-006 - Orbit navigation**  
 The user shall be able to orbit around the main scene using pointer or mouse input.
 
-**FR-007 — Zoom**  
+**FR-007 - Zoom**  
 The user shall be able to zoom in and out within safe minimum and maximum distances.
 
-**FR-008 — Pan**  
+**FR-008 - Pan**  
 The user shall be able to pan the camera where supported by the selected controls.
 
-**FR-009 — Camera presets**  
+**FR-009 - Camera presets**  
 The application should provide a small number of useful views, such as overview, black-hole close-up, and wide-universe view.
 
-**FR-010 — Presentation mode**  
+**FR-010 - Presentation mode**  
 The user should be able to hide most interface panels to present the graphics in a clean full-screen view.
 
 ### 5.3 Black-hole visual system
 
-**FR-011 — Event horizon representation**  
+**FR-011 - Event horizon representation**  
 The scene shall display a dark central region representing the event horizon.
 
-**FR-012 — Accretion disk**  
+**FR-012 - Accretion disk**  
 The scene shall display a disk-shaped structure around the central object.
 
-**FR-013 — Disk animation**  
+**FR-013 - Disk animation**  
 The disk shall animate continuously, with a controllable rotation speed.
 
-**FR-014 — Procedural disk appearance**  
+**FR-014 - Procedural disk appearance**  
 The disk shall use a custom shader or procedural material to create non-uniform color, brightness, and/or turbulent detail rather than relying only on a static image.
 
-**FR-015 — Gravitational distortion**  
+**FR-015 - Gravitational distortion**  
 The application shall provide a visual approximation of gravitational lensing or screen-space distortion around the black hole. The interface and documentation shall identify it as an approximation.
 
-**FR-016 — Adjustable black-hole parameters**  
+**FR-016 - Adjustable black-hole parameters**  
 The user shall be able to adjust at minimum gravitational strength and disk rotation speed. Additional visual parameters may include disk intensity, disk color preset, and lensing strength.
 
 ### 5.4 Particle simulation
 
-**FR-017 — Particle rendering**  
+**FR-017 - Particle rendering**  
 The application shall render a configurable collection of particles around the central object.
 
-**FR-018 — Particle motion**  
+**FR-018 - Particle motion**  
 Particles shall move over time using a gravity-inspired force model and/or orbital initialization.
 
-**FR-019 — Gravitational parameter**  
+**FR-019 - Gravitational parameter**  
 The user shall be able to change the gravitational strength and see the change reflected in subsequent particle motion.
 
-**FR-020 — Particle quantity**  
+**FR-020 - Particle quantity**  
 The user shall be able to select from a small set of supported particle-count quality levels. Available counts must be bounded by the selected quality profile and tested hardware capability; the UI must not promise a fixed maximum on every device.
 
-**FR-021 — Particle appearance**  
+**FR-021 - Particle appearance**  
 Particles shall have configurable visual size and/or intensity, with a coherent color treatment.
 
-**FR-022 — GPU update path**  
+**FR-022 - GPU update path**  
 On compatible hardware, particle state updates shall be performed using a GPU-based method such as ping-pong render targets or Three.js GPUComputationRenderer. Position and velocity must be represented as distinct simulation state values (for example, separate GPU variables/textures), even if a helper manages the render targets.
 
-**FR-023 — Fallback behavior**  
+**FR-023 - Fallback behavior**  
 If required floating-point render-target capabilities are unavailable or GPU initialization fails, the application shall use a reduced CPU particle mode or a clearly indicated reduced-quality mode instead of failing completely.
 
-**FR-024 — Stable numerical behavior**  
+**FR-024 - Stable numerical behavior**  
 The simulation shall use a bounded time step and softened gravitational force or equivalent safeguards to reduce unstable particle acceleration near the central object.
 
-**FR-025 — Particle reset**  
+**FR-025 - Particle reset**  
 The user shall be able to reset particle positions and velocities without reloading the page.
 
-**FR-026 — Optional pointer force**  
+**FR-026 - Optional pointer force**  
 If implemented, pointer attraction/repulsion shall be toggleable and shall not prevent camera navigation.
 
 ### 5.5 Procedural universe and nebula
 
-**FR-027 — Procedural star field**  
+**FR-027 - Procedural star field**  
 Stars shall be generated algorithmically rather than requiring a large pre-authored star image.
 
-**FR-028 — Repeatable generation**  
+**FR-028 - Repeatable generation**  
 A seed or preset shall allow the user to reproduce a procedural arrangement.
 
-**FR-029 — Nebula appearance**  
+**FR-029 - Nebula appearance**  
 The application shall render at least one clearly visible procedural nebula-like structure using shader noise, layered procedural shapes, or another generated technique. A simple layered shader on a plane or shell is sufficient; full volumetric ray marching is not required.
 
-**FR-030 — Nebula controls**  
+**FR-030 - Nebula controls**  
 The user should be able to adjust a small number of nebula parameters such as density, scale, color palette, or animation speed.
 
-**FR-031 — Universe presets**  
+**FR-031 - Universe presets**  
 The application shall provide at least three named presets that produce meaningfully different visual configurations.
 
 ### 5.6 User interface and feedback
 
-**FR-032 — Main interface**  
+**FR-032 - Main interface**  
 The application shall provide a clear main interface with the 3D scene as the primary visual focus.
 
-**FR-033 — Parameter controls**  
+**FR-033 - Parameter controls**  
 Controls shall expose the principal parameters without requiring code edits.
 
-**FR-034 — Immediate feedback**  
+**FR-034 - Immediate feedback**  
 Changes to controls shall update the scene promptly and visibly.
 
-**FR-035 — Parameter grouping**  
+**FR-035 - Parameter grouping**  
 Controls shall be grouped by subsystem, for example Black Hole, Particles, Universe, and Display.
 
-**FR-036 — Technical information**  
+**FR-036 - Technical information**  
 The application shall provide concise explanations of the main graphics techniques, including shaders, procedural generation, particle simulation, and the lensing approximation.
 
-**FR-037 — Simulation status**  
+**FR-037 - Simulation status**  
 The interface should indicate when the simulation is active and should display a helpful warning if a reduced fallback mode is being used.
 
-**FR-038 — Accessible labels**  
+**FR-038 - Accessible labels**  
 Interactive controls shall have visible or programmatic labels and usable keyboard focus where practical.
 
 ### 5.7 Quality and presentation
 
-**FR-039 — Quality settings**  
+**FR-039 - Quality settings**  
 The user shall be able to select at least a performance-oriented and a quality-oriented rendering configuration, or the application shall select a safe default automatically.
 
-**FR-040 — Visual consistency**  
+**FR-040 - Visual consistency**  
 The interface shall use a consistent visual style and avoid obstructing the central graphics.
 
-**FR-041 — Error handling**  
+**FR-041 - Error handling**  
 The application shall handle WebGL initialization failure with a clear message rather than an unexplained blank canvas.
 
 ## 6. Non-functional requirements
