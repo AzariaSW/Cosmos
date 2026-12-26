@@ -211,6 +211,12 @@ export class ParticleSystem {
     this.simulation = null;
   }
 
+  setPixelRatio(value) {
+    if (this.mode === "gpu" && this.material) {
+      this.material.uniforms.uPixelRatio.value = value;
+    }
+  }
+
   dispose() {
     this.disposeSimulationAndRenderer();
     this.mode = "disposed";

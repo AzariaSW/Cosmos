@@ -24,19 +24,21 @@ function App() {
   const [gravityStrength, setGravityStrength] = useState(0.65);
   const [particleSpeed, setParticleSpeed] = useState(0.8);
   const [particleSize, setParticleSize] = useState(1.0);
-  const [particleCount, setParticleCount] = useState("10000");
   const [particleMode, setParticleMode] = useState("checking");
   const [activePreset, setActivePreset] = useState("deepNebula");
   const [activeCameraPreset, setActiveCameraPreset] = useState("overview");
   const [universeSeed, setUniverseSeed] = useState("42");
+  const [lensingStrength, setLensingStrength] = useState(0.75);
   const [nebulaSettings, setNebulaSettings] = useState({
-    density: 0.9,
+    density: 0.62,
     scale: 1.2,
     speed: 0.7,
-    opacity: 0.9,
+    opacity: 0.58,
   });
   const [renderQuality, setRenderQuality] = useState("balanced");
   const [renderPixelRatio, setRenderPixelRatio] = useState(1);
+  const [activeParticleCount, setActiveParticleCount] = useState(10000);
+  const [performanceStats, setPerformanceStats] = useState(null);
 
   const handleSceneReady = useCallback((manager) => {
     if (!manager) {
@@ -47,6 +49,8 @@ function App() {
     setParticleMode(manager.getParticleMode());
     setRenderQuality(manager.getRenderQuality());
     setRenderPixelRatio(manager.getRenderPixelRatio());
+    setLensingStrength(manager.getLensingStrength());
+    setActiveParticleCount(manager.getActiveParticleCount());
   }, []);
 
   const resetCamera = () => {
@@ -110,27 +114,17 @@ function App() {
     sceneManager.current?.setParticleSize(size);
   };
 
-  const handleParticleCountChange = (event) => {
-    const count = event.target.value;
-
-    setParticleCount(count);
-    sceneManager.current?.setParticleCount(Number(count));
-
-    if (sceneManager.current) {
-      setParticleMode(sceneManager.current.getParticleMode());
-    }
-  };
-
   const handleParticleReset = () => {
     sceneManager.current?.resetParticles();
   };
 
   const handlePresetChange = (presetId) => {
     const preset = UNIVERSE_PRESETS[presetId];
+    const manager = sceneManager.current;
 
-    if (!preset || !sceneManager.current) return;
+    if (!preset || !manager) return;
 
-    const applied = sceneManager.current.applyPreset(presetId);
+    const applied = manager.applyPreset(presetId);
 
     if (!applied) return;
 
@@ -147,7 +141,7 @@ function App() {
     setGravityStrength(preset.particles.gravityStrength);
     setParticleSpeed(preset.particles.particleSpeed);
     setParticleSize(preset.particles.particleSize);
-    setParticleCount(String(preset.particles.particleCount));
+    setActiveParticleCount(manager.getActiveParticleCount());
   };
 
   const handleSeedChange = (value) => {
@@ -202,7 +196,19 @@ function App() {
 
     setRenderQuality(profile);
     setRenderPixelRatio(manager.getRenderPixelRatio());
+    setActiveParticleCount(manager.getActiveParticleCount());
   };
+
+  const handleLensingChange = (value) => {
+    const strength = Number(value);
+
+    sceneManager.current?.setLensingStrength(strength);
+    setLensingStrength(strength);
+  };
+
+  const handlePerformanceUpdate = useCallback((stats) => {
+    setPerformanceStats(stats);
+  }, []);
 
   const handleResetAll = () => {
     const manager = sceneManager.current;
@@ -220,6 +226,7 @@ function App() {
     manager.setRotationSensitivity(1);
     manager.setPanSensitivity(1);
     manager.setRenderQuality("balanced");
+    manager.setLensingStrength(0.75);
 
     setActivePreset("deepNebula");
     setUniverseSeed(String(preset.seed));
@@ -228,7 +235,6 @@ function App() {
     setGravityStrength(preset.particles.gravityStrength);
     setParticleSpeed(preset.particles.particleSpeed);
     setParticleSize(preset.particles.particleSize);
-    setParticleCount(String(preset.particles.particleCount));
     setNebulaSettings({
       density: preset.nebula.density,
       scale: preset.nebula.scale,
@@ -242,6 +248,8 @@ function App() {
     setActiveCameraPreset("overview");
     setRenderQuality("balanced");
     setRenderPixelRatio(manager.getRenderPixelRatio());
+    setLensingStrength(0.75);
+    setActiveParticleCount(manager.getActiveParticleCount());
   };
 
   const togglePresentationMode = () => {
@@ -270,7 +278,10 @@ function App() {
     <main
       className={`app-shell ${isPresentationMode ? "presentation-mode" : ""}`}
     >
-      <SimulationCanvas onReady={handleSceneReady} />
+      <SimulationCanvas
+        onReady={handleSceneReady}
+        onPerformanceUpdate={handlePerformanceUpdate}
+      />
 
       {isPresentationMode && (
         <button
@@ -380,6 +391,22 @@ function App() {
                     <span>BRIGHT</span>
                   </div>
                 </div>
+
+                <div className="zoom-settings">
+                  <div className="zoom-label">
+                    <span>GRAVITATIONAL LENSING</span>
+                    <span>{lensingStrength.toFixed(2)}</span>
+                  </div>
+
+                  <input
+                    type="range"
+                    min="0"
+                    max="2"
+                    step="0.05"
+                    value={lensingStrength}
+                    onChange={(e) => handleLensingChange(e.target.value)}
+                  />
+                </div>
               </div>
             ),
 
@@ -456,17 +483,13 @@ function App() {
 
                 <div className="zoom-settings">
                   <div className="zoom-label">
-                    <span>PARTICLE COUNT</span>
+                    <span>ACTIVE PARTICLES</span>
+                    <span>{activeParticleCount.toLocaleString()}</span>
                   </div>
 
-                  <select
-                    value={particleCount}
-                    onChange={handleParticleCountChange}
-                  >
-                    <option value="2500">2,500</option>
-                    <option value="10000">10,000</option>
-                    <option value="25000">25,000</option>
-                  </select>
+                  <div className="zoom-range-labels">
+                    <span>MANAGED BY RENDERING QUALITY</span>
+                  </div>
                 </div>
 
                 <div className="zoom-settings">
@@ -904,17 +927,20 @@ function App() {
                     {
                       id: "performance",
                       label: "PERFORMANCE",
-                      description: "Lower GPU workload",
+                      description:
+                        "Reduced resolution · Up to 2,500 GPU particles",
                     },
                     {
                       id: "balanced",
                       label: "BALANCED",
-                      description: "Recommended setting",
+                      description:
+                        "Balanced quality · Up to 10,000 GPU particles",
                     },
                     {
                       id: "high",
                       label: "HIGH",
-                      description: "Sharper rendering",
+                      description:
+                        "Sharper rendering · Up to 25,000 GPU particles",
                     },
                   ].map((profile) => (
                     <button
@@ -948,6 +974,82 @@ function App() {
                   Higher pixel ratios render more pixels and may reduce
                   performance on less powerful graphics hardware.
                 </p>
+
+                <div className="technical-status">
+                  <span>ACTIVE PARTICLES</span>
+                  <strong>{activeParticleCount.toLocaleString()}</strong>
+                </div>
+
+                <p className="display-note">
+                  Rendering quality determines the particle target. GPU mode
+                  supports up to 25,000 particles, while CPU fallback is limited
+                  to 2,500.
+                </p>
+
+                <div className="performance-monitor">
+                  <div className="section-heading">
+                    <span className="section-indicator" />
+                    <span>LIVE PERFORMANCE</span>
+                  </div>
+
+                  <div className="performance-grid">
+                    <div className="performance-metric">
+                      <span>FPS</span>
+                      <strong>
+                        {performanceStats
+                          ? Math.round(performanceStats.fps)
+                          : "--"}
+                      </strong>
+                    </div>
+
+                    <div className="performance-metric">
+                      <span>FRAME TIME</span>
+                      <strong>
+                        {performanceStats
+                          ? `${performanceStats.frameMs.toFixed(2)} ms`
+                          : "--"}
+                      </strong>
+                    </div>
+
+                    <div className="performance-metric">
+                      <span>UPDATE</span>
+                      <strong>
+                        {performanceStats
+                          ? `${performanceStats.updateMs.toFixed(2)} ms`
+                          : "--"}
+                      </strong>
+                    </div>
+
+                    <div className="performance-metric">
+                      <span>RENDER</span>
+                      <strong>
+                        {performanceStats
+                          ? `${performanceStats.renderMs.toFixed(2)} ms`
+                          : "--"}
+                      </strong>
+                    </div>
+
+                    <div className="performance-metric">
+                      <span>DRAW CALLS</span>
+                      <strong>{performanceStats?.drawCalls ?? "--"}</strong>
+                    </div>
+
+                    <div className="performance-metric">
+                      <span>TRIANGLES</span>
+                      <strong>
+                        {performanceStats
+                          ? performanceStats.triangles.toLocaleString()
+                          : "--"}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <p className="display-note">
+                    Measurements are averaged over approximately 0.5 seconds.
+                    Update and render timings measure CPU-side frame work, not
+                    actual GPU execution time.
+                  </p>
+                </div>
               </section>
             ),
           }}

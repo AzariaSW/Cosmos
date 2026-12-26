@@ -1,5 +1,8 @@
 import * as THREE from "three";
+
 import { createSeededRandom } from "./SeededRandom.js";
+import starVertexShader from "./shaders/star.vert.glsl?raw";
+import starFragmentShader from "./shaders/star.frag.glsl?raw";
 
 export class StarField {
   constructor({
@@ -7,6 +10,7 @@ export class StarField {
     seed = 42,
     innerRadius = 55,
     outerRadius = 190,
+    pixelRatio = 1,
   } = {}) {
     this.parameters = {
       count,
@@ -15,13 +19,20 @@ export class StarField {
       outerRadius,
     };
 
-    this.material = new THREE.PointsMaterial({
-      size: 0.75,
-      sizeAttenuation: true,
+    this.material = new THREE.ShaderMaterial({
+      uniforms: {
+        uPixelRatio: {
+          value: pixelRatio,
+        },
+      },
+
+      vertexShader: starVertexShader,
+      fragmentShader: starFragmentShader,
       vertexColors: true,
       transparent: true,
-      opacity: 0.9,
       depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
     });
 
     this.buildGeometry();
@@ -32,6 +43,7 @@ export class StarField {
     const geometry = new THREE.BufferGeometry();
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
+    const sizes = new Float32Array(count);
     const random = createSeededRandom(seed);
     const colorPalette = [
       new THREE.Color("#a9c9ff"),
@@ -60,11 +72,12 @@ export class StarField {
       colors[i * 3] = color.r * brightness;
       colors[i * 3 + 1] = color.g * brightness;
       colors[i * 3 + 2] = color.b * brightness;
+      sizes[i] = 0.45 + random() * 0.9;
     }
 
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-
+    geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
     this.geometry?.dispose();
     this.geometry = geometry;
 
@@ -89,6 +102,10 @@ export class StarField {
 
     this.parameters.seed = normalizedSeed;
     this.buildGeometry();
+  }
+
+  setPixelRatio(value) {
+    this.material.uniforms.uPixelRatio.value = value;
   }
 
   update(deltaTime) {

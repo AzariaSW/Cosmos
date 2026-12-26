@@ -20,11 +20,11 @@ export const UNIVERSE_PRESETS = {
     },
 
     nebula: {
-      density: 0.25,
-      scale: 1.0,
-      speed: 0.6,
-      opacity: 0.45,
-      colors: ["#281044", "#8a354e", "#ff9b55"],
+      density: 0.78,
+      scale: 1.35,
+      speed: 0.7,
+      opacity: 0.68,
+      colors: ["#101b58", "#6332a0", "#3198cf"],
     },
   },
 

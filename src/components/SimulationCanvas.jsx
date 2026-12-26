@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { SceneManager } from "../engine/SceneManager.js";
 
-export default function SimulationCanvas({ onReady }) {
+export default function SimulationCanvas({ onReady, onPerformanceUpdate }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -12,7 +12,7 @@ export default function SimulationCanvas({ onReady }) {
     let manager;
 
     try {
-      manager = new SceneManager(container);
+      manager = new SceneManager(container, onPerformanceUpdate);
       onReady?.(manager);
     } catch (error) {
       console.error("COSMOS scene initialization failed:", error);
@@ -21,7 +21,7 @@ export default function SimulationCanvas({ onReady }) {
     return () => {
       manager?.dispose();
     };
-  }, [onReady]);
+  }, [onReady, onPerformanceUpdate]);
 
   return <div ref={containerRef} className="simulation-container" />;
 }

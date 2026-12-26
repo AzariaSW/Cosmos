@@ -4,18 +4,12 @@ uniform float uTime;
 uniform float uRotationSpeed;
 uniform float uIntensity;
 
-// ----------------------------------------
-// Hash function: produces pseudo-random values
-// ----------------------------------------
 float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
     p += dot(p, p + 45.32);
     return fract(p.x * p.y);
 }
 
-// ----------------------------------------
-// Smooth procedural value noise
-// ----------------------------------------
 float noise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
@@ -34,10 +28,6 @@ float noise(vec2 p) {
     );
 }
 
-// ----------------------------------------
-// Fractal Brownian Motion
-// Combines multiple noise frequencies
-// ----------------------------------------
 float fbm(vec2 p) {
     float value = 0.0;
     float amplitude = 0.5;
@@ -52,23 +42,17 @@ float fbm(vec2 p) {
 }
 
 void main() {
-    // Convert UV coordinates into centered coordinates.
     vec2 centeredUV = vUv - 0.5;
 
     float radius = length(centeredUV) * 2.0;
     float angle = atan(centeredUV.y, centeredUV.x);
+    float animatedAngle = angle - uTime * uRotationSpeed * 0.35;
 
-    // Animate the angular coordinate.
-    float animatedAngle =
-        angle - uTime * uRotationSpeed * 0.35;
-
-    // Build a polar coordinate system.
     vec2 polarUV = vec2(
         animatedAngle * 2.5,
         radius * 9.0
     );
 
-    // Layer procedural turbulence.
     float turbulence = fbm(
         polarUV + vec2(0.0, uTime * 0.25)
     );
@@ -77,20 +61,15 @@ void main() {
         polarUV * 3.0 + vec2(uTime * 0.4, 0.0)
     );
 
-    // Combine the noise layers.
-    float pattern = turbulence * 0.75
-                  + fineDetail * 0.25;
+    float pattern = turbulence * 0.75 + fineDetail * 0.25;
 
-    // Radial intensity profile.
     float innerFade = smoothstep(0.30, 0.43, radius);
     float outerFade = 1.0 - smoothstep(0.85, 1.0, radius);
 
     float radialMask = innerFade * outerFade;
 
-    // Brightness variation.
     float brightness = mix(0.45, 1.5, pattern);
 
-    // Hot inner region, orange middle, reddish outer region.
     vec3 innerColor = vec3(1.0, 0.95, 0.65);
     vec3 middleColor = vec3(1.0, 0.35, 0.06);
     vec3 outerColor = vec3(0.55, 0.04, 0.015);
@@ -109,16 +88,23 @@ void main() {
         smoothstep(0.72, 1.0, radius)
     );
 
-    // Add turbulent brightness.
     color *= brightness * uIntensity;
 
-    // Slightly vary brightness around the disk.
     float streaks = 0.85 + 0.15 * sin(
         animatedAngle * 12.0 + turbulence * 8.0
     );
 
     color *= streaks;
 
+    float facing = 0.5 + 0.5 * cos(animatedAngle - 1.2);
+    float directionalBoost = 0.78 + 0.5 * pow(facing, 2.0);
+    color *= directionalBoost;
+
+    float innerRim = exp(
+        -pow((radius - 0.37) / 0.045, 2.0)
+    );
+
+    color *= 1.0 + innerRim * 0.45;
     float alpha = radialMask * (0.75 + pattern * 0.25);
 
     if (alpha < 0.01) {

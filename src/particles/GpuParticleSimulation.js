@@ -24,19 +24,14 @@ export class GpuParticleSimulation {
       seed: parameters.seed ?? 1,
     };
 
-    this.size = Math.ceil(Math.sqrt(this.parameters.particleCount));
-
-    this.count = this.size * this.size;
-
+    this.count = Math.max(1, Math.floor(this.parameters.particleCount));
+    this.size = Math.ceil(Math.sqrt(this.count));
     this.compute = null;
     this.positionVariable = null;
     this.velocityVariable = null;
-
     this.initialPositionTexture = null;
     this.initialVelocityTexture = null;
-
     this.initialized = false;
-
     this.initialize();
   }
 

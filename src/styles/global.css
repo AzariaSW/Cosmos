@@ -206,19 +206,6 @@ button {
   line-height: 1.8;
 }
 
-.control-panel {
-  position: absolute;
-  right: 5.2%;
-  bottom: 16%;
-  width: 245px;
-  padding: 21px;
-  border: 1px solid rgba(190, 195, 230, 0.16);
-  border-radius: 5px;
-  background: rgba(9, 11, 25, 0.68);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.22);
-}
-
 .panel-heading {
   display: flex;
   justify-content: space-between;
@@ -419,7 +406,7 @@ button {
   display: flex;
   flex-direction: column;
 
-  width: 350px;
+  width: 400px;
   max-width: calc(100vw - 32px);
 
   padding: 20px;
@@ -450,7 +437,7 @@ button {
 /* Subsystem navigation */
 .control-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
 
   flex-shrink: 0;
@@ -513,26 +500,6 @@ button {
   color: #8291a8;
   font-size: 12px;
   line-height: 1.7;
-}
-
-/* Small screens */
-@media (max-width: 600px) {
-  .control-toggle {
-    top: 70px;
-    right: 12px;
-  }
-
-  .control-panel {
-    top: 115px;
-    right: 12px;
-    bottom: 55px;
-    width: 350px;
-    padding: 15px;
-  }
-
-  .control-tab {
-    font-size: 8px;
-  }
 }
 
 /* Presentation Mode */
@@ -718,6 +685,45 @@ button {
   font-size: 9px;
 }
 
+.performance-monitor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.performance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.performance-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: rgba(168, 186, 255, 0.045);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.performance-metric span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.performance-metric strong {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+}
+
 /* ========================================
    RESPONSIVE TO WIDTH
 ======================================== */
@@ -742,6 +748,10 @@ button {
 
   .zoom-label {
     font-size: 0.72rem;
+  }
+
+  .control-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -854,6 +864,23 @@ button {
     top: 12px;
     right: 12px;
     padding: 10px;
+  }
+
+  .control-toggle {
+    top: 70px;
+    right: 12px;
+  }
+
+  .control-panel {
+    top: 115px;
+    right: 12px;
+    bottom: 55px;
+    width: 350px;
+    padding: 15px;
+  }
+
+  .control-tab {
+    font-size: 8px;
   }
 }
 

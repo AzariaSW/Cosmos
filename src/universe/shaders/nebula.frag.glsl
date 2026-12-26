@@ -1,5 +1,5 @@
+uniform sampler3D uDensityTexture;
 uniform float uTime;
-uniform float uSeed;
 uniform float uDensity;
 uniform float uScale;
 uniform float uSpeed;
@@ -7,84 +7,90 @@ uniform float uOpacity;
 uniform vec3 uColorA;
 uniform vec3 uColorB;
 uniform vec3 uColorC;
+uniform vec3 uCameraLocal;
 
-varying vec2 vUv;
-
-float hash(vec2 p) {
-    p += uSeed * 17.13;
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-
-    f = f * f * (3.0 - 2.0 * f);
-
-    float a = hash(i);
-    float b = hash(i + vec2(1.0, 0.0));
-    float c = hash(i + vec2(0.0, 1.0));
-    float d = hash(i + vec2(1.0, 1.0));
-
-    return mix(
-        mix(a, b, f.x),
-        mix(c, d, f.x),
-        f.y
-    );
-}
-
-float fbm(vec2 p) {
-    float value = 0.0;
-    float amplitude = 0.5;
-
-    for (int i = 0; i < 5; i++) {
-        value += amplitude * noise(p);
-        p = p * 2.03 + vec2(13.7, 9.2);
-        amplitude *= 0.5;
-    }
-
-    return value;
-}
+in vec3 vLocalPosition;
+out vec4 outColor;
 
 void main() {
-    vec2 uv = vUv - 0.5;
+    vec3 rayOrigin = uCameraLocal;
+    vec3 rayDirection = normalize(vLocalPosition - rayOrigin);
+    vec3 inverseDirection = 1.0 / max(abs(rayDirection), vec3(0.0001)) * sign(rayDirection);
+    vec3 t0 = (-0.5 - rayOrigin) * inverseDirection;
+    vec3 t1 = (0.5 - rayOrigin) * inverseDirection;
+    vec3 tMin = min(t0, t1);
+    vec3 tMax = max(t0, t1);
 
-    uv.x *= 1.55;
+    float tNear = max(max(tMin.x, tMin.y), tMin.z);
+    float tFar = min(min(tMax.x, tMax.y), tMax.z);
+    float tStart = max(tNear, 0.0);
 
-    vec2 movement = vec2(
-        uTime * uSpeed * 0.025,
-        uTime * uSpeed * 0.012
-    );
-
-    vec2 p = uv * uScale * 4.0 + movement;
-
-    float broadCloud = fbm(p);
-    float fineCloud = fbm(p * 2.1 + vec2(4.7, 8.3));
-
-    float cloud = broadCloud * 0.72 + fineCloud * 0.28;
-
-    float threshold = 0.72 - uDensity * 0.48;
-    float mask = smoothstep(threshold, threshold + 0.16, cloud);
-
-    float edgeFade = 1.0 - smoothstep(
-        0.28,
-        0.72,
-        length(uv * vec2(1.0, 1.35))
-    );
-
-    mask *= edgeFade;
-
-    vec3 color = mix(uColorA, uColorB, smoothstep(0.28, 0.65, cloud));
-    color = mix(color, uColorC, smoothstep(0.62, 0.88, cloud));
-
-   float detail = smoothstep(0.68, 0.92, fineCloud);
-    color += uColorC * detail * 0.22;
-
-    float alpha = mask * uOpacity;
-
-    if (alpha < 0.008) {
+    if (tFar <= tStart) {
         discard;
     }
 
-    gl_FragColor = vec4(color, alpha);
+    float stepSize = (tFar - tStart) / 8.0;
+    vec3 accumulatedColor = vec3(0.0);
+    float accumulatedAlpha = 0.0;
+  
+    float animationTime = uTime * uSpeed;
+    float angle = animationTime * 0.015;
+    float cs = cos(angle);
+    float sn = sin(angle);
+    mat2 rotation = mat2(cs, -sn, sn, cs);
+    vec3 drift = vec3(
+        sin(animationTime * 0.17) * 0.018,
+        cos(animationTime * 0.13) * 0.012,
+        sin(animationTime * 0.11) * 0.015
+    );
+    float t = tStart + stepSize * 0.5;
+
+    for (int i = 0; i < 8; i++) {
+        vec3 p = rayOrigin + rayDirection * t;
+        p.xz = rotation * p.xz;
+        vec3 sampleUv = p * 0.5 + 0.5;
+        sampleUv = (sampleUv - 0.5) * uScale + 0.5;
+        sampleUv += drift;
+
+        float field = texture(uDensityTexture, sampleUv).r;
+        float threshold = 0.62 - uDensity * 0.28;
+        float density = smoothstep(
+            threshold,
+            threshold + 0.18,
+            field
+        );
+
+        float densityWeight = mix(0.18, 0.34, density);
+        float alpha = density * densityWeight * uOpacity;
+        vec3 color = mix(
+            uColorA,
+            uColorB,
+            smoothstep(0.12, 0.65, density)
+        );
+
+        float highlight = smoothstep(0.58, 0.88, field);
+        color = mix(
+            color,
+            uColorC,
+            highlight * 0.55
+        );
+
+        float coreBrightness = smoothstep(0.55, 0.95, density);
+        color *= 0.85 + coreBrightness * 0.35;
+        accumulatedColor += color * alpha * (1.0 - accumulatedAlpha);
+        accumulatedAlpha +=  alpha * (1.0 - accumulatedAlpha);
+        t += stepSize;
+        if (accumulatedAlpha > 0.90) {
+            break;
+        }
+    }
+    
+    if (accumulatedAlpha < 0.005) {
+        discard;
+    }
+
+    outColor = vec4(
+        accumulatedColor,
+        accumulatedAlpha
+    );
 }
