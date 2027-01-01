@@ -1,4 +1,4 @@
-# COSMOS — Interactive Universe Laboratory
+# COSMOS - Interactive Universe Laboratory
 
 COSMOS is an interactive, browser-based 3D universe built as a computer graphics project. It combines a procedural star field, a black hole with an animated accretion disk, a moving volumetric nebula, and a gravity-inspired particle system.
 
@@ -48,9 +48,9 @@ The project demonstrates real-time computer graphics techniques in an interactiv
 - 7,000 seeded stars with varied sizes, colors, and brightness.
 - Reusing a seed reproduces the star distribution and nebula density field.
 - Three built-in presets:
-  - **Deep Nebula** — dense blue and purple cloud field.
-  - **Event Horizon** — warm, energetic black hole and bright disk.
-  - **Stellar Drift** — quieter cloud field and dispersed particles.
+  - **Deep Nebula** - dense blue and purple cloud field.
+  - **Event Horizon** - warm, energetic black hole and bright disk.
+  - **Stellar Drift** - quieter cloud field and dispersed particles.
 - Nebula controls for density, scale, animation speed, and opacity.
 
 ### Volumetric nebula
@@ -258,16 +258,16 @@ cosmos/
 
 ### Main responsibilities
 
-- `App.jsx` — React application state, user actions, presets, reset behavior, and presentation mode.
-- `ControlPanel.jsx` — collapsible control drawer and subsystem navigation.
-- `SimulationCanvas.jsx` — creates and disposes the scene manager as part of the React component lifecycle.
-- `SceneManager.js` — owns the Three.js scene, renderer, frame loop, subsystem updates, resizing, quality profiles, and performance reporting.
-- `CameraManager.js` — OrbitControls configuration and camera presets.
-- `BlackHoleSystem.js` / `AccretionDisk.js` — event horizon, glow, and animated disk.
-- `ParticleSystem.js` — common particle interface and GPU/CPU implementation selection.
-- `Nebula.js` — seeded density-volume generation and volumetric rendering.
-- `StarField.js` / `SeededRandom.js` — reproducible procedural stars.
-- `LensingEffect.js` — render-target and fullscreen lensing pass.
+- `App.jsx` - React application state, user actions, presets, reset behavior, and presentation mode.
+- `ControlPanel.jsx` - collapsible control drawer and subsystem navigation.
+- `SimulationCanvas.jsx` - creates and disposes the scene manager as part of the React component lifecycle.
+- `SceneManager.js` - owns the Three.js scene, renderer, frame loop, subsystem updates, resizing, quality profiles, and performance reporting.
+- `CameraManager.js` - OrbitControls configuration and camera presets.
+- `BlackHoleSystem.js` / `AccretionDisk.js` - event horizon, glow, and animated disk.
+- `ParticleSystem.js` - common particle interface and GPU/CPU implementation selection.
+- `Nebula.js` - seeded density-volume generation and volumetric rendering.
+- `StarField.js` / `SeededRandom.js` - reproducible procedural stars.
+- `LensingEffect.js` - render-target and fullscreen lensing pass.
 
 The repository also retains a few unused Vite starter files; they are not imported by the running application. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the implementation architecture and rendering flow, and [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) for the project requirements.
 
